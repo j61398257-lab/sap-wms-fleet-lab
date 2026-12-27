@@ -21,7 +21,7 @@ jobs:
           TAG: e84-v1.0.0
         run: |
           set -euo pipefail
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/e84-review/$ASSET?ref=$TARGET" > "$ASSET"
+          gh api "repos/$GH_REPO/git/blobs/9a20108abe2a7c3e689972f97183f538fa88e4e6" --jq '.content' | base64 --decode > "$ASSET"
           echo "$DIGEST  $ASSET" | sha256sum --check
           gh release create "$TAG" "$ASSET" --target "$TARGET" --latest=false \
             --title 'E84 自动上下料技术方案与会议资料 v1.0.0' \
