@@ -1,0 +1,33 @@
+name: Publish E84 review v1.0.0
+on:
+  push:
+    branches: ['release/e84-docs-v1.0.0']
+    paths: ['.github/workflows/publish-e84-review-1.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'j61398257-lab/sap-wms-fleet-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the standalone document package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: 36c2a003e2760f7e4466ceb6117310602e9751ca
+          DIGEST: ce098fb6a29ff3d4c5a49722109279cc2cc478b00040c50de59f15bd83b19d57
+          ASSET: E84-Review-v1.0.0.zip
+          TAG: e84-v1.0.0
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/e84-review/$ASSET?ref=$TARGET" > "$ASSET"
+          echo "$DIGEST  $ASSET" | sha256sum --check
+          gh release create "$TAG" "$ASSET" --target "$TARGET" --latest=false \
+            --title 'E84 自动上下料技术方案与会议资料 v1.0.0' \
+            --notes "请下载 $ASSET。内含两页会议主持卡、15 页技术方案、移动版网页及离线评审记录表。仅供技术讨论，现场配置和施工权限须另行核实。请勿上传已填记录。本次为独立文档发布。
+
+          SHA-256 $DIGEST"
+          gh release download "$TAG" --pattern "$ASSET" --dir verify
+          echo "$DIGEST  verify/$ASSET" | sha256sum --check
+          gh release view "$TAG" --json url,assets,isDraft
