@@ -21,6 +21,8 @@ jobs:
           TAG: automation-2026-12-28
         run: |
           set -euo pipefail
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$ASSET?ref=$TARGET" > "$ASSET"
+          gh api "repos/$GH_REPO/git/blobs/832e42a4986f70abbed555a78c6e37e475c90bf7" --jq '.content' | base64 --decode > "$ASSET"
           echo "$DIGEST  $ASSET" | sha256sum --check
           gh release create "$TAG" "$ASSET" --target "$TARGET" --latest=false --title '自动化项目近期工作汇报（2026 年 12 月 28 日）' --notes '三页可编辑 PowerPoint，涵盖 E84 自动上下料方案评审、仓库自动化排期与现场准备。'
+          gh release download "$TAG" --pattern "$ASSET" --dir verify
+          echo "$DIGEST  verify/$ASSET" | sha256sum --check
